@@ -229,10 +229,17 @@ export default function Home() {
   if (accountLocked) return <main className="locked-account-screen"><div className="locked-account-card"><div className="login-lock">♥</div><h1>Tài khoản đã bị khóa</h1><p>Vui lòng liên hệ quản trị viên.</p></div></main>;
 
   if (config.effectType === "christmas-tree" && phase !== "gift") {
-    const params = new URLSearchParams({ lang: "vi" });
-    if (config.recipient) params.set("recipient", config.recipient);
-    if (config.mainMessage) params.set("line2", config.mainMessage);
-    if (config.floatingLines[0]) params.set("line3", config.floatingLines[0]);
+    const xmas = config.christmas ?? defaultConfig.christmas!;
+    const params = new URLSearchParams({
+      lang: xmas.lang || "vi",
+      theme: String(xmas.theme ?? 0),
+    });
+    if (xmas.subtitle) params.set("subtitle", xmas.subtitle);
+    if (xmas.line1 || config.recipient) params.set("line1", xmas.line1 || config.recipient);
+    if (xmas.line2 || config.mainMessage) params.set("line2", xmas.line2 || config.mainMessage);
+    if (xmas.line3 || config.floatingLines[0]) params.set("line3", xmas.line3 || config.floatingLines[0]);
+    if (xmas.line4) params.set("line4", xmas.line4);
+    if (xmas.line5) params.set("line5", xmas.line5);
     if (config.music?.url) params.set("musicUrl", config.music.url);
 
     return (

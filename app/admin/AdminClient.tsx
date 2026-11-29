@@ -2,6 +2,7 @@
 
 import { ChangeEvent, useEffect, useState } from "react";
 import {
+  ChristmasConfig,
   defaultConfig,
   clearRemoteSelection,
   GiftOption,
@@ -119,6 +120,51 @@ export default function AdminPage() {
 
   function update<K extends keyof LoveConfig>(key: K, value: LoveConfig[K]) {
     setConfig((current) => ({ ...current, [key]: value }));
+    setStatus("");
+  }
+
+  const isChristmas = config.effectType === "christmas-tree";
+  const xmas: ChristmasConfig = config.christmas ?? defaultConfig.christmas!;
+
+  function updateChristmas<K extends keyof ChristmasConfig>(key: K, value: ChristmasConfig[K]) {
+    setConfig((current) => ({
+      ...current,
+      christmas: { ...(current.christmas ?? defaultConfig.christmas!), [key]: value },
+    }));
+    setStatus("");
+  }
+
+  function applyChristmasLanguagePreset(lang: ChristmasConfig["lang"]) {
+    const presets: Record<ChristmasConfig["lang"], Omit<ChristmasConfig, "lang" | "theme">> = {
+      vi: {
+        subtitle: "Nguyện chúc bạn được ánh sáng dịu dàng sưởi ấm · 2026",
+        line1: "Gửi người thương",
+        line2: "Giáng Sinh An Lành",
+        line3: "Nguyện mọi điều tốt đẹp sẽ đến",
+        line4: "—— Yêu thương",
+        line5: "2026.12.25",
+      },
+      zh: {
+        subtitle: "愿你被温柔的光照亮 · 2026",
+        line1: "亲爱的你",
+        line2: "圣诞快乐",
+        line3: "愿所有的美好都如约而至",
+        line4: "—— 爱你的我",
+        line5: "2026.12.25",
+      },
+      en: {
+        subtitle: "May you be embraced by gentle light · 2026",
+        line1: "Dear You",
+        line2: "Merry Christmas",
+        line3: "May all good things come to you",
+        line4: "—— With Love",
+        line5: "2026.12.25",
+      },
+    };
+    setConfig((current) => ({
+      ...current,
+      christmas: { ...(current.christmas ?? defaultConfig.christmas!), lang, ...presets[lang] },
+    }));
     setStatus("");
   }
 
@@ -419,7 +465,197 @@ export default function AdminPage() {
         <div className="settings-menu-wrap"><button type="button" className="settings-button" aria-label="Cài đặt" onClick={() => setSettingsOpen((value) => !value)}>⚙</button>{settingsOpen && <div className="settings-menu" role="dialog" aria-label="Cài đặt"><div className="settings-menu-header"><strong>Cài đặt</strong><button type="button" className="settings-menu-close" aria-label="Đóng cài đặt" onClick={() => setSettingsOpen(false)}>×</button></div><button type="button" onClick={() => { setSettingsOpen(false); window.dispatchEvent(new Event("admin-open-account-details")); }}>Thông tin tài khoản</button><button type="button" onClick={() => { setSettingsOpen(false); window.dispatchEvent(new Event("admin-open-password")); }}>Đổi mật khẩu</button><button type="button" onClick={() => { setSettingsOpen(false); window.dispatchEvent(new Event("admin-open-sessions")); }}>Lịch sử đăng nhập</button><button type="button" onClick={() => { setSettingsOpen(false); resetAll(); }}>Khôi phục ban đầu</button><button type="button" onClick={() => void logout()}>Đăng xuất</button><button type="button" className="danger-menu-item" onClick={async () => { if (!window.confirm("Xóa tài khoản và toàn bộ dữ liệu của tài khoản này?")) return; const response = await fetch("/api/admin/account", { method: "DELETE" }); if (response.ok) window.location.href = "/admin/login"; }}>Xóa tài khoản</button></div>}</div>
       </header>
 
+      <section
+        aria-label="Chọn mẫu quà tặng"
+        style={{
+          display: "grid",
+          gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))",
+          gap: "14px",
+          marginBottom: "20px",
+        }}
+      >
+        <button
+          type="button"
+          onClick={() => update("effectType", "love-3d")}
+          style={{
+            textAlign: "left",
+            padding: "18px 20px",
+            borderRadius: "18px",
+            cursor: "pointer",
+            color: "#fff",
+            background: !isChristmas
+              ? "linear-gradient(135deg, rgba(255, 79, 163, 0.24), rgba(145, 70, 255, 0.22))"
+              : "rgba(255, 255, 255, 0.04)",
+            border: !isChristmas
+              ? "1.5px solid rgba(255, 130, 200, 0.85)"
+              : "1px solid rgba(255, 255, 255, 0.12)",
+            boxShadow: !isChristmas ? "0 8px 28px rgba(255, 79, 163, 0.2)" : "none",
+            transition: "all 0.2s ease",
+          }}
+        >
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "6px" }}>
+            <strong style={{ fontSize: "16px" }}>✨ Mẫu Chữ Bay</strong>
+            {!isChristmas && (
+              <span style={{ fontSize: "11px", padding: "3px 10px", borderRadius: "999px", background: "rgba(255, 105, 180, 0.35)" }}>
+                Đang chọn
+              </span>
+            )}
+          </div>
+          <p style={{ fontSize: "13px", opacity: 0.78, margin: 0, lineHeight: 1.45 }}>
+            Không gian chữ 3D bay lơ lửng, ảnh kỷ niệm và hộp quà bí mật.
+          </p>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => update("effectType", "christmas-tree")}
+          style={{
+            textAlign: "left",
+            padding: "18px 20px",
+            borderRadius: "18px",
+            cursor: "pointer",
+            color: "#fff",
+            background: isChristmas
+              ? "linear-gradient(135deg, rgba(255, 79, 163, 0.24), rgba(145, 70, 255, 0.22))"
+              : "rgba(255, 255, 255, 0.04)",
+            border: isChristmas
+              ? "1.5px solid rgba(255, 130, 200, 0.85)"
+              : "1px solid rgba(255, 255, 255, 0.12)",
+            boxShadow: isChristmas ? "0 8px 28px rgba(255, 79, 163, 0.2)" : "none",
+            transition: "all 0.2s ease",
+          }}
+        >
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "6px" }}>
+            <strong style={{ fontSize: "16px" }}>🎄 Mẫu Merry Christmas</strong>
+            {isChristmas && (
+              <span style={{ fontSize: "11px", padding: "3px 10px", borderRadius: "999px", background: "rgba(255, 105, 180, 0.35)" }}>
+                Đang chọn
+              </span>
+            )}
+          </div>
+          <p style={{ fontSize: "13px", opacity: 0.78, margin: 0, lineHeight: 1.45 }}>
+            Cây thông Noel hạt sáng 3D, mưa sao băng, pháo hoa &amp; dải ngân hà.
+          </p>
+        </button>
+      </section>
+
       <div className="admin-grid">
+        {isChristmas ? (
+          <section className="admin-panel" style={{ gridColumn: "1 / -1" }}>
+            <div className="panel-heading">
+              <span>01</span>
+              <div>
+                <h2>Nội dung Mẫu Merry Christmas</h2>
+                <p>Điền lời chúc Giáng Sinh bên dưới, sau đó bấm “Lưu thay đổi” để xuất link gửi người nhận.</p>
+              </div>
+            </div>
+
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: "14px" }}>
+              <label className="admin-field">
+                <span>Ngôn ngữ giao diện</span>
+                <select
+                  value={xmas.lang}
+                  onChange={(event) => applyChristmasLanguagePreset(event.target.value as ChristmasConfig["lang"])}
+                >
+                  <option value="vi">Tiếng Việt</option>
+                  <option value="zh">Tiếng Trung (Bản gốc)</option>
+                  <option value="en">English</option>
+                </select>
+              </label>
+
+              <label className="admin-field">
+                <span>Tông màu cây thông</span>
+                <select
+                  value={String(xmas.theme)}
+                  onChange={(event) => updateChristmas("theme", Number(event.target.value) as ChristmasConfig["theme"])}
+                >
+                  <option value="0">🌸 Hồng Tím Lãng Mạn (Mặc định)</option>
+                  <option value="1">🌲 Xanh Lục Bảo Cổ Điển</option>
+                  <option value="2">❄️ Băng Tuyết Xanh</option>
+                  <option value="3">✨ Vàng Hoàng Kim</option>
+                </select>
+              </label>
+            </div>
+
+            <label className="admin-field">
+              <span>Phụ đề dưới chữ Merry Christmas</span>
+              <input
+                value={xmas.subtitle}
+                maxLength={80}
+                onChange={(event) => updateChristmas("subtitle", event.target.value)}
+                placeholder="Nguyện chúc bạn được ánh sáng dịu dàng sưởi ấm · 2026"
+              />
+            </label>
+
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: "14px" }}>
+              <label className="admin-field">
+                <span>Dòng 1 (Tên người nhận)</span>
+                <input
+                  value={xmas.line1}
+                  maxLength={50}
+                  onChange={(event) => updateChristmas("line1", event.target.value)}
+                  placeholder="Ví dụ: Gửi người thương"
+                />
+              </label>
+
+              <label className="admin-field">
+                <span>Dòng 2 (Lời chúc chính)</span>
+                <input
+                  value={xmas.line2}
+                  maxLength={60}
+                  onChange={(event) => updateChristmas("line2", event.target.value)}
+                  placeholder="Ví dụ: Giáng Sinh An Lành"
+                />
+              </label>
+            </div>
+
+            <label className="admin-field">
+              <span>Dòng 3 (Thông điệp yêu thương)</span>
+              <input
+                value={xmas.line3}
+                maxLength={80}
+                onChange={(event) => updateChristmas("line3", event.target.value)}
+                placeholder="Ví dụ: Nguyện mọi điều tốt đẹp sẽ đến"
+              />
+            </label>
+
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: "14px" }}>
+              <label className="admin-field">
+                <span>Dòng 4 (Chữ ký người gửi)</span>
+                <input
+                  value={xmas.line4}
+                  maxLength={40}
+                  onChange={(event) => updateChristmas("line4", event.target.value)}
+                  placeholder="Ví dụ: —— Yêu thương"
+                />
+              </label>
+
+              <label className="admin-field">
+                <span>Dòng 5 (Ngày tháng)</span>
+                <input
+                  value={xmas.line5}
+                  maxLength={24}
+                  onChange={(event) => updateChristmas("line5", event.target.value)}
+                  placeholder="Ví dụ: 2026.12.25"
+                />
+              </label>
+            </div>
+
+            <label className="admin-toggle">
+              <div>
+                <strong>Hiện nút Chọn món quà ở góc dưới</strong>
+                <small>Cho phép người nhận bấm chọn 1 món quà bí mật sau khi xem cây thông.</small>
+              </div>
+              <input
+                type="checkbox"
+                checked={config.giftsEnabled}
+                onChange={(event) => update("giftsEnabled", event.target.checked)}
+              />
+              <span aria-hidden="true" />
+            </label>
+          </section>
+        ) : (
+          <>
         <section className="admin-panel">
           <div className="panel-heading">
             <span>01</span>
@@ -481,16 +717,6 @@ export default function AdminPage() {
               maxLength={80}
               onChange={(event) => update("mainMessage", event.target.value.toUpperCase())}
             />
-          </label>
-          <label className="admin-field">
-            <span>Hiệu ứng món quà</span>
-            <select
-              value={config.effectType || "love-3d"}
-              onChange={(event) => update("effectType", event.target.value as LoveConfig["effectType"])}
-            >
-              <option value="love-3d">✨ Không gian chữ & ảnh 3D (Mặc định)</option>
-              <option value="christmas-tree">🎄 Cây thông Noel 3D & Vũ trụ</option>
-            </select>
           </label>
           <label className="admin-field">
             <span>Phong cách chữ bay</span>
@@ -578,6 +804,8 @@ export default function AdminPage() {
             )}
           </div>
         </section>
+          </>
+        )}
 
         <section className="admin-panel gifts-panel">
           <div className="panel-heading">

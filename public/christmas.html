@@ -1191,10 +1191,27 @@
       document.getElementById('hud-subtitle').innerText = p.subtitle;
       document.getElementById('bottom-hints').innerText = p.hints;
     }
-    if (urlParams.get('recipient')) document.getElementById('input-line1').value = urlParams.get('recipient');
+    if (urlParams.get('line1')) document.getElementById('input-line1').value = urlParams.get('line1');
+    else if (urlParams.get('recipient')) document.getElementById('input-line1').value = urlParams.get('recipient');
     if (urlParams.get('line2')) document.getElementById('input-line2').value = urlParams.get('line2');
     if (urlParams.get('line3')) document.getElementById('input-line3').value = urlParams.get('line3');
-    if (urlParams.get('sender')) document.getElementById('input-line4').value = urlParams.get('sender');
+    if (urlParams.get('line4')) document.getElementById('input-line4').value = urlParams.get('line4');
+    else if (urlParams.get('sender')) document.getElementById('input-line4').value = urlParams.get('sender');
+    if (urlParams.get('line5')) document.getElementById('input-line5').value = urlParams.get('line5');
+    if (urlParams.get('subtitle')) {
+      document.getElementById('intro-subtitle').innerText = urlParams.get('subtitle');
+      document.getElementById('hud-subtitle').innerText = urlParams.get('subtitle');
+    }
+    const paramTheme = urlParams.get('theme');
+    if (paramTheme !== null && THEMES[parseInt(paramTheme, 10)]) {
+      currentTheme = parseInt(paramTheme, 10);
+      document.getElementById('select-theme').value = String(currentTheme);
+      buildTreeData(); buildGroundData();
+      treeGeo.attributes.color.needsUpdate = true;
+      groundGeo.attributes.color.needsUpdate = true;
+      tubeMat.color.setHex(THEMES[currentTheme].ribbon);
+      baseDiscMat.color.setHex(THEMES[currentTheme].baseGlow);
+    }
 
     let customAudioEl = null;
     const paramMusicUrl = urlParams.get('musicUrl');

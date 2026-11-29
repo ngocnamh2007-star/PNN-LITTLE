@@ -1,3 +1,14 @@
+export type ChristmasConfig = {
+  lang: "vi" | "zh" | "en";
+  theme: 0 | 1 | 2 | 3;
+  subtitle: string;
+  line1: string;
+  line2: string;
+  line3: string;
+  line4: string;
+  line5: string;
+};
+
 export type LoveConfig = {
   recipient: string;
   mainMessage: string;
@@ -5,6 +16,7 @@ export type LoveConfig = {
   gyroscopeEnabled: boolean;
   giftsEnabled: boolean;
   effectType?: "love-3d" | "christmas-tree";
+  christmas?: ChristmasConfig;
   fontStyle:
     | "modern"
     | "handwritten"
@@ -54,6 +66,16 @@ export const defaultConfig: LoveConfig = {
   gyroscopeEnabled: true,
   giftsEnabled: true,
   effectType: "love-3d",
+  christmas: {
+    lang: "vi",
+    theme: 0,
+    subtitle: "Nguyện chúc bạn được ánh sáng dịu dàng sưởi ấm · 2026",
+    line1: "Gửi người thương",
+    line2: "Giáng Sinh An Lành",
+    line3: "Nguyện mọi điều tốt đẹp sẽ đến",
+    line4: "—— Yêu thương",
+    line5: "2026.12.25",
+  },
   fontStyle: "handwritten",
   floatingLines: [
     "YÊU EM RẤT NHIỀU",
