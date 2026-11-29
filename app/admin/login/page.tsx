@@ -2,7 +2,13 @@
 
 import { FormEvent, useEffect, useState } from "react";
 
-type SiteInfo = { intro: string; contact: string; address: string; phone: string; facebook: string; twitter: string; socialLinks: string };
+type SiteInfo = {
+  intro: string; contact: string; address: string; phone: string; facebook: string; twitter: string; socialLinks: string;
+  brandLogo?: string; brandName?: string; loginHeadline?: string; loginAccent?: string; loginLead?: string;
+  loginFeature1Icon?: string; loginFeature1Title?: string; loginFeature1Text?: string;
+  loginFeature2Icon?: string; loginFeature2Title?: string; loginFeature2Text?: string;
+  loginFeature3Icon?: string; loginFeature3Title?: string; loginFeature3Text?: string;
+};
 
 export default function AdminLoginPage() {
   const [mode, setMode] = useState<"login" | "signup">("login");
@@ -76,33 +82,33 @@ export default function AdminLoginPage() {
 
         <section className="login-brand-showcase" aria-label="Giới thiệu PNN-LITTLE">
           <div className="login-brand-badge">
-            <div className="login-brand-logo" aria-hidden="true">♥</div>
-            <span className="login-brand-name">PNN-LITTLE</span>
+            <div className="login-brand-logo" aria-hidden="true">{info.brandLogo || "♥"}</div>
+            <span className="login-brand-name">{info.brandName || "PNN-LITTLE"}</span>
           </div>
-          <h2>Gửi trọn yêu thương<br /><em>qua từng khoảnh khắc 3D.</em></h2>
+          <h2>{info.loginHeadline || "Gửi trọn yêu thương"}<br /><em>{info.loginAccent || "qua từng khoảnh khắc 3D."}</em></h2>
           <p className="login-brand-lead">
-            {info.intro || "Tạo món quà trực tuyến cá nhân hóa dành riêng cho người thương — chọn mẫu, thêm lời chúc, nhạc nền và xuất link gửi ngay chỉ trong 1 phút."}
+            {info.loginLead || info.intro || "Tạo món quà trực tuyến cá nhân hóa dành riêng cho người thương — chọn mẫu, thêm lời chúc, nhạc nền và xuất link gửi ngay chỉ trong 1 phút."}
           </p>
           <div className="login-brand-features">
             <div className="login-brand-feature">
-              <span>✨</span>
+              <span>{info.loginFeature1Icon || "✨"}</span>
               <div>
-                <strong>Mẫu Chữ Bay 3D</strong>
-                <small>Không gian chữ bay lơ lửng, ảnh kỷ niệm và hộp quà bí mật.</small>
+                <strong>{info.loginFeature1Title || "Mẫu Chữ Bay 3D"}</strong>
+                <small>{info.loginFeature1Text || "Không gian chữ bay lơ lửng, ảnh kỷ niệm và hộp quà bí mật."}</small>
               </div>
             </div>
             <div className="login-brand-feature">
-              <span>🎄</span>
+              <span>{info.loginFeature2Icon || "🎄"}</span>
               <div>
-                <strong>Mẫu Merry Christmas 3D</strong>
-                <small>Cây thông hạt sáng, pháo hoa, mưa sao băng và dải ngân hà.</small>
+                <strong>{info.loginFeature2Title || "Mẫu Merry Christmas 3D"}</strong>
+                <small>{info.loginFeature2Text || "Cây thông hạt sáng, pháo hoa, mưa sao băng và dải ngân hà."}</small>
               </div>
             </div>
             <div className="login-brand-feature">
-              <span>🎵</span>
+              <span>{info.loginFeature3Icon || "🎵"}</span>
               <div>
-                <strong>Nhạc nền &amp; Mã QR riêng</strong>
-                <small>Tự tách nhạc từ video siêu nhẹ và tạo mã QR gửi người thương.</small>
+                <strong>{info.loginFeature3Title || "Nhạc nền & Mã QR riêng"}</strong>
+                <small>{info.loginFeature3Text || "Tự tách nhạc từ video siêu nhẹ và tạo mã QR gửi người thương."}</small>
               </div>
             </div>
           </div>
