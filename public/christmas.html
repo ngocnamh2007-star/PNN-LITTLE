@@ -327,10 +327,22 @@
         const off = document.createElement('canvas');
         const octx = off.getContext('2d');
         const isMobile = this.width < 768;
-        const startX = isMobile ? this.width * 0.5 : this.width * 0.56;
-        const startY = isMobile ? this.height * 0.60 : this.height * 0.30;
-        const maxLineW = isMobile ? this.width * 0.88 : this.width * 0.38;
-        const lineHeight = isMobile ? Math.max(30, this.height * 0.055) : Math.max(44, Math.min(68, this.height * 0.075));
+
+        // Lock greeting text to the EXACT bounding box of .hud-header so everything stays in one unified column!
+        const headerEl = document.getElementById('hud-header');
+        const hRect = headerEl ? headerEl.getBoundingClientRect() : null;
+        const hasHeader = hRect && hRect.width > 40;
+
+        const colLeft = isMobile ? this.width * 0.5 : (hasHeader ? hRect.left : this.width * 0.57);
+        const colRight = isMobile ? this.width * 0.5 : (hasHeader ? hRect.right : this.width * 0.93);
+        const maxLineW = isMobile ? this.width * 0.88 : Math.max(240, colRight - colLeft);
+        const startY = isMobile
+          ? this.height * 0.60
+          : (hasHeader ? hRect.bottom + Math.max(26, this.height * 0.045) : this.height * 0.30);
+        const lineHeight = isMobile
+          ? Math.max(30, this.height * 0.055)
+          : Math.max(38, Math.min(58, this.height * 0.068));
+
         off.width = this.width; off.height = this.height;
 
         lines.forEach((lineObj, lineIdx) => {
@@ -348,8 +360,9 @@
           octx.textAlign = isMobile ? 'center' : (lineObj.align || 'left');
           octx.textBaseline = 'middle';
 
-          const drawX = isMobile ? startX : (lineObj.align === 'right' ? this.width * 0.94 : startX);
-          const drawY = startY + lineIdx * lineHeight + (lineObj.offsetY || 0);
+          const drawX = isMobile ? colLeft : (lineObj.align === 'right' ? colRight : colLeft);
+          const relOffset = lineObj.offsetY ? (lineObj.offsetY * (lineHeight / 60)) : 0;
+          const drawY = startY + lineIdx * lineHeight + relOffset;
           octx.fillText(lineObj.text, drawX, drawY);
 
           this.linesMeta.push({
