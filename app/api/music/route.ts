@@ -179,6 +179,7 @@ export async function POST(request: Request) {
       );
     }
 
+    const previousTrack = await readState<StoredMusic>(MUSIC_STATE_KEY);
     const track: StoredMusic = {
       name,
       type,
@@ -188,6 +189,16 @@ export async function POST(request: Request) {
       size,
     };
     await writeState(MUSIC_STATE_KEY, track);
+
+    // Clean up old audio chunks on R2 when replacing with a new track
+    if (previousTrack?.uploadId && previousTrack.uploadId !== uploadId && previousTrack.chunks) {
+      await Promise.all(
+        Array.from({ length: previousTrack.chunks }, (_, index) =>
+          media.delete(`${MUSIC_KEY}/${previousTrack.uploadId}/${index}`),
+        ),
+      ).catch(() => undefined);
+    }
+
     return Response.json({ music: track });
   }
 
