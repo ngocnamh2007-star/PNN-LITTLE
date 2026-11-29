@@ -462,7 +462,7 @@ function PublicLanding() {
         <div className="landing-actions"><a className="landing-primary" href="/admin/login?mode=signup">Bắt đầu tạo món quà <span>→</span></a><a className="landing-secondary" href="/admin/login">Đăng nhập</a></div>
       </section>
       <section className="landing-features"><article><span>✦</span><h2>{info.featureOneTitle}</h2><p>{info.featureOneText}</p></article><article><span>♡</span><h2>{info.featureTwoTitle}</h2><p>{info.featureTwoText}</p></article><article><span>✧</span><h2>{info.featureThreeTitle}</h2><p>{info.featureThreeText}</p></article></section>
-      <footer className="landing-footer"><strong>PNN-LITTLE</strong><span>{info.intro}</span><span>{info.phone || info.contact}</span><div className="landing-socials">{info.socialLinks.split("\n").filter(Boolean).map((line) => { const [name, ...parts] = line.split("|"); const url = parts.join("|").trim(); return <a key={line} href={url || undefined} target="_blank" rel="noreferrer">{name.trim()} ↗</a>; })}</div><small>© {new Date().getFullYear()} PNN-LITTLE · Tạo điều dễ thương cho người bạn yêu.</small></footer>
+      <footer className="landing-footer"><strong>PNN-LITTLE</strong><span>{info.intro}</span><span>{info.phone || info.contact}</span><div className="landing-socials"><a href="/gioi-thieu">Giới thiệu</a><a href="/ho-tro">Hỗ trợ</a><a href="/lien-he">Liên hệ</a>{info.socialLinks.split("\n").filter(Boolean).map((line) => { const [name, ...parts] = line.split("|"); const url = parts.join("|").trim(); return <a key={line} href={url || undefined} target="_blank" rel="noreferrer">{name.trim()} ↗</a>; })}</div><small>© {new Date().getFullYear()} PNN-LITTLE · Tạo điều dễ thương cho người bạn yêu.</small></footer>
     </main>
   );
 }
