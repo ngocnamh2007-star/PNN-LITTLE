@@ -41,6 +41,7 @@ declare global {
 export default function Home() {
   const [showLanding, setShowLanding] = useState(false);
   const [config, setConfig] = useState<LoveConfig>(defaultConfig);
+  const [configLoaded, setConfigLoaded] = useState(false);
   const [phase, setPhase] = useState<"intro" | "loading" | "show" | "finished" | "gift">("intro");
   const [selection, setSelection] = useState<GiftSelection | null>(null);
   const [muted, setMuted] = useState(false);
@@ -64,7 +65,10 @@ export default function Home() {
   }, []);
 
   useEffect(() => {
-    const update = () => void loadRemoteConfig().then(setConfig);
+    const update = () =>
+      void loadRemoteConfig()
+        .then((next) => setConfig(next))
+        .finally(() => setConfigLoaded(true));
     const updateSelection = () => void loadRemoteSelection().then(setSelection);
     update();
     updateSelection();
@@ -227,6 +231,7 @@ export default function Home() {
 
   if (showLanding) return <PublicLanding />;
   if (accountLocked) return <main className="locked-account-screen"><div className="locked-account-card"><div className="login-lock">♥</div><h1>Tài khoản đã bị khóa</h1><p>Vui lòng liên hệ quản trị viên.</p></div></main>;
+  if (!configLoaded) return <main style={{ position: "fixed", inset: 0, background: "#020105" }} />;
 
   if (config.effectType === "christmas-tree" && phase !== "gift") {
     const xmas = config.christmas ?? defaultConfig.christmas!;

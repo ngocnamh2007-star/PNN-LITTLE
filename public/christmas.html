@@ -194,7 +194,7 @@
         <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"></path>
       </svg>
     </button>
-    <button class="icon-btn" id="btn-settings" title="Cài đặt & Lời chúc">
+    <button class="icon-btn" id="btn-settings" style="display:none;" title="Cài đặt & Lời chúc">
       <svg viewBox="0 0 24 24">
         <line x1="4" y1="21" x2="4" y2="14"></line><line x1="4" y1="10" x2="4" y2="3"></line>
         <line x1="12" y1="21" x2="12" y2="12"></line><line x1="12" y1="8" x2="12" y2="3"></line>
@@ -486,16 +486,22 @@
     const PRESETS = {
       zh: {
         subtitle: "愿你被温柔的光照亮 · 2026",
+        startBtn: "点亮这颗星",
+        introFooter: "建议打开声音 · 横屏观看效果更佳",
         hints: "拖动旋转 · 滚轮缩放 · 点击散开 · 点击星星许愿",
         lines: ["亲爱的你", "圣诞快乐", "愿所有的美好都如约而至", "—— 爱你的我", "2026.12.25"]
       },
       vi: {
         subtitle: "Nguyện chúc bạn được ánh sáng dịu dàng sưởi ấm · 2026",
+        startBtn: "Thắp sáng ngôi sao",
+        introFooter: "Nên bật âm thanh · Xoay ngang màn hình xem đẹp hơn",
         hints: "Kéo để xoay · Cuộn để thu phóng · Bấm để bung hạt · Bấm ngôi sao để ước",
         lines: ["Gửi người thương", "Giáng Sinh An Lành", "Nguyện mọi điều tốt đẹp sẽ đến", "—— Yêu thương", "2026.12.25"]
       },
       en: {
         subtitle: "May you be embraced by gentle light · 2026",
+        startBtn: "Light Up This Star",
+        introFooter: "Sound recommended · Best viewed in landscape",
         hints: "Drag to rotate · Scroll to zoom · Click to scatter · Click star to wish",
         lines: ["Dear You", "Merry Christmas", "May all good things come to you", "—— With Love", "2026.12.25"]
       }
@@ -1189,6 +1195,8 @@
       for (let i = 1; i <= 5; i++) document.getElementById(`input-line${i}`).value = p.lines[i - 1];
       document.getElementById('intro-subtitle').innerText = p.subtitle;
       document.getElementById('hud-subtitle').innerText = p.subtitle;
+      document.getElementById('start-btn').innerText = p.startBtn;
+      document.querySelector('.intro-footer').innerText = p.introFooter;
       document.getElementById('bottom-hints').innerText = p.hints;
     }
     if (urlParams.get('line1')) document.getElementById('input-line1').value = urlParams.get('line1');
