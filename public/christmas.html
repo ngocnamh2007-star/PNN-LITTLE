@@ -344,24 +344,24 @@
 
         const colLeft = isMobile ? this.width * 0.5 : (hasHeader ? hRect.left : this.width * 0.57);
         const colRight = isMobile ? this.width * 0.5 : (hasHeader ? hRect.right : this.width * 0.93);
-        const maxLineW = isMobile ? this.width * 0.88 : Math.max(240, colRight - colLeft);
+        const maxLineW = isMobile ? this.width * 0.90 : Math.max(240, colRight - colLeft);
         const startY = isMobile
-          ? this.height * 0.67
+          ? this.height * 0.62
           : (hasHeader ? hRect.bottom + Math.max(26, this.height * 0.045) : this.height * 0.30);
         const lineHeight = isMobile
-          ? Math.max(28, this.height * 0.044)
+          ? Math.max(36, this.height * 0.052)
           : Math.max(38, Math.min(58, this.height * 0.068));
 
         off.width = this.width; off.height = this.height;
 
         lines.forEach((lineObj, lineIdx) => {
           octx.clearRect(0, 0, off.width, off.height);
-          let fontSize = isMobile ? Math.round(lineObj.size * 0.62) : Math.round(lineObj.size * Math.min(1, this.width / 1280));
-          fontSize = Math.max(14, fontSize);
+          let fontSize = isMobile ? Math.round(lineObj.size * 0.78) : Math.round(lineObj.size * Math.min(1, this.width / 1280));
+          fontSize = Math.max(15, fontSize);
           octx.font = `500 ${fontSize}px ${lineObj.font}`;
           const measured = octx.measureText(lineObj.text).width;
           if (measured > maxLineW && measured > 0) {
-            fontSize = Math.max(13, Math.floor(fontSize * (maxLineW / measured)));
+            fontSize = Math.max(14, Math.floor(fontSize * (maxLineW / measured)));
           }
           const fontStr = `500 ${fontSize}px ${lineObj.font}`;
           octx.font = fontStr;
@@ -370,7 +370,7 @@
           octx.textBaseline = 'middle';
 
           const drawX = isMobile ? colLeft : (lineObj.align === 'right' ? colRight : colLeft);
-          const relOffset = lineObj.offsetY ? (lineObj.offsetY * (lineHeight / 60)) : 0;
+          const relOffset = lineObj.offsetY ? (isMobile ? 4 : lineObj.offsetY * (lineHeight / 60)) : 0;
           const drawY = startY + lineIdx * lineHeight + relOffset;
           octx.fillText(lineObj.text, drawX, drawY);
 
@@ -386,7 +386,7 @@
           const imgData = octx.getImageData(0, 0, off.width, off.height).data;
           let minX = off.width, maxX = 0;
           const pts = [];
-          const step = isMobile ? 2 : 1; // 1px sampling on desktop for ultra-crisp characters!
+          const step = 1; // 1px sampling on both desktop & mobile for crisp, readable characters!
           for (let y = Math.max(0, Math.floor(drawY - fontSize)); y < Math.min(off.height, Math.ceil(drawY + fontSize)); y += step) {
             for (let x = 0; x < off.width; x += step) {
               const alpha = imgData[(y * off.width + x) * 4 + 3];
@@ -433,7 +433,8 @@
             ctx.font = m.font;
             ctx.textAlign = m.align;
             ctx.textBaseline = 'middle';
-            ctx.fillStyle = `rgba(255, 238, 246, ${fade * 0.28})`;
+            const coreAlpha = this.width < 768 ? 0.36 : 0.28;
+            ctx.fillStyle = `rgba(255, 238, 246, ${fade * coreAlpha})`;
             ctx.fillText(m.text, m.x, m.y);
           }
           ctx.restore();
@@ -1221,8 +1222,8 @@
       const isMobile = window.innerWidth < 768;
       const isPortrait = window.innerHeight > window.innerWidth;
       tweenCamera(
-        new THREE.Vector3(isMobile ? 0 : 4, isMobile ? 14 : 14.5, isPortrait ? 74 : (isMobile ? 56 : 48)),
-        new THREE.Vector3(isMobile ? 0 : 7.5, isPortrait ? 7.5 : (isMobile ? 9 : 13.5), 0),
+        new THREE.Vector3(isMobile ? 0 : 4, isMobile ? 14 : 14.5, isPortrait ? 76 : (isMobile ? 56 : 48)),
+        new THREE.Vector3(isMobile ? 0 : 7.5, isPortrait ? 5.2 : (isMobile ? 9 : 13.5), 0),
         0.015
       );
       setTimeout(() => {
@@ -1280,8 +1281,8 @@
         targetMorph = 0;
         document.getElementById('text-particle-canvas').classList.remove('faded');
         tweenCamera(
-          new THREE.Vector3(isMobile ? 0 : 4, isMobile ? 14 : 14.5, isPortrait ? 74 : (isMobile ? 56 : 48)),
-          new THREE.Vector3(isMobile ? 0 : 7.5, isPortrait ? 7.5 : (isMobile ? 9 : 13.5), 0),
+          new THREE.Vector3(isMobile ? 0 : 4, isMobile ? 14 : 14.5, isPortrait ? 76 : (isMobile ? 56 : 48)),
+          new THREE.Vector3(isMobile ? 0 : 7.5, isPortrait ? 5.2 : (isMobile ? 9 : 13.5), 0),
           0.025
         );
       }
