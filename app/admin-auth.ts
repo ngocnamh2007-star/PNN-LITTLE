@@ -168,12 +168,43 @@ export async function createAdminAccount(username: string, password: string, ema
 }
 
 export async function deleteAdminAccount(username: string) {
+  const key = username.trim().toLowerCase();
   const accounts = (await readState<Record<string, { username: string; passwordHash: string }>>(ACCOUNT_KEY)) ?? {};
-  delete accounts[username.trim().toLowerCase()];
+  const canonical = accounts[key]?.username || username;
+  const variants = Array.from(new Set([username, canonical, key].filter(Boolean)));
+
+  // 1. Delete all R2 audio chunks associated with this account (from love-music and love-config)
+  const media = (env as unknown as { MEDIA?: { delete: (k: string) => Promise<void> } }).MEDIA;
+  if (media) {
+    for (const u of variants) {
+      const musicTrack = await readState<{ uploadId?: string; chunks?: number }>(`love-music:${encodeURIComponent(u)}`);
+      if (musicTrack?.uploadId && musicTrack.chunks) {
+        await Promise.all(
+          Array.from({ length: musicTrack.chunks }, (_, index) =>
+            media.delete(`music/current/${musicTrack.uploadId}/${index}`),
+          ),
+        ).catch(() => undefined);
+      }
+      const loveCfg = await readState<{ music?: { uploadId?: string; chunks?: number } | null }>(`love-config:${encodeURIComponent(u)}`);
+      if (loveCfg?.music?.uploadId && loveCfg.music.chunks) {
+        await Promise.all(
+          Array.from({ length: loveCfg.music.chunks }, (_, index) =>
+            media.delete(`music/current/${loveCfg.music!.uploadId}/${index}`),
+          ),
+        ).catch(() => undefined);
+      }
+    }
+  }
+
+  // 2. Delete account record, configs, selections, OTPs, and all sessions from D1
+  delete accounts[key];
   await writeState(ACCOUNT_KEY, accounts);
-  await deleteState(`love-config:${encodeURIComponent(username)}`);
-  await deleteState(`love-music:${encodeURIComponent(username)}`);
-  await deleteState(`gift-selection:${encodeURIComponent(username)}`);
+  for (const u of variants) {
+    await deleteState(`love-config:${encodeURIComponent(u)}`);
+    await deleteState(`love-music:${encodeURIComponent(u)}`);
+    await deleteState(`gift-selection:${encodeURIComponent(u)}`);
+    await deleteState(`admin-contact-otp:${encodeURIComponent(u.toLowerCase())}`);
+  }
   const sessions = await readSessionIndex(username);
   await Promise.all(sessions.map((session) => deleteState(`${SESSION_PREFIX}${session.token}`)));
   await deleteState(sessionIndexKey(username));
