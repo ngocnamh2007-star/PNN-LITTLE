@@ -40,6 +40,10 @@ const worker = {
       });
     }
 
+    if (url.pathname === "/christmas" || url.pathname === "/christmas/") {
+      return env.ASSETS.fetch(new Request(new URL("/christmas.html", request.url), request));
+    }
+
     if (url.pathname === "/_vinext/image") {
       const allowedWidths = [...DEFAULT_DEVICE_SIZES, ...DEFAULT_IMAGE_SIZES];
       return handleImageOptimization(request, {

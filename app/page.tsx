@@ -228,6 +228,48 @@ export default function Home() {
   if (showLanding) return <PublicLanding />;
   if (accountLocked) return <main className="locked-account-screen"><div className="locked-account-card"><div className="login-lock">♥</div><h1>Tài khoản đã bị khóa</h1><p>Vui lòng liên hệ quản trị viên.</p></div></main>;
 
+  if (config.effectType === "christmas-tree" && phase !== "gift") {
+    const params = new URLSearchParams({ lang: "vi" });
+    if (config.recipient) params.set("recipient", config.recipient);
+    if (config.mainMessage) params.set("line2", config.mainMessage);
+    if (config.floatingLines[0]) params.set("line3", config.floatingLines[0]);
+    if (config.music?.url) params.set("musicUrl", config.music.url);
+
+    return (
+      <main style={{ position: "fixed", inset: 0, width: "100%", height: "100%", background: "#020105" }}>
+        <iframe
+          src={`/christmas.html?${params.toString()}`}
+          title="Merry Christmas 3D"
+          style={{ width: "100%", height: "100%", border: "none", display: "block" }}
+          allow="autoplay; fullscreen"
+        />
+        {config.giftsEnabled && (
+          <button
+            type="button"
+            onClick={() => setPhase("gift")}
+            style={{
+              position: "fixed",
+              bottom: "22px",
+              right: "22px",
+              zIndex: 40,
+              padding: "10px 18px",
+              borderRadius: "999px",
+              border: "1px solid rgba(255, 190, 225, 0.45)",
+              background: "rgba(30, 8, 36, 0.72)",
+              backdropFilter: "blur(10px)",
+              color: "#fff5fa",
+              fontSize: "13px",
+              cursor: "pointer",
+              boxShadow: "0 4px 20px rgba(255, 105, 180, 0.35)",
+            }}
+          >
+            🎁 Chọn món quà
+          </button>
+        )}
+      </main>
+    );
+  }
+
   return (
     <main className={`experience phase-${phase}`}>
       {config.music?.url && (

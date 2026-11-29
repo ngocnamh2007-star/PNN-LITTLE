@@ -4,6 +4,7 @@ export type LoveConfig = {
   durationSeconds: number;
   gyroscopeEnabled: boolean;
   giftsEnabled: boolean;
+  effectType?: "love-3d" | "christmas-tree";
   fontStyle:
     | "modern"
     | "handwritten"
@@ -52,6 +53,7 @@ export const defaultConfig: LoveConfig = {
   durationSeconds: 25,
   gyroscopeEnabled: true,
   giftsEnabled: true,
+  effectType: "love-3d",
   fontStyle: "handwritten",
   floatingLines: [
     "YÊU EM RẤT NHIỀU",

@@ -483,6 +483,16 @@ export default function AdminPage() {
             />
           </label>
           <label className="admin-field">
+            <span>Hiệu ứng món quà</span>
+            <select
+              value={config.effectType || "love-3d"}
+              onChange={(event) => update("effectType", event.target.value as LoveConfig["effectType"])}
+            >
+              <option value="love-3d">✨ Không gian chữ & ảnh 3D (Mặc định)</option>
+              <option value="christmas-tree">🎄 Cây thông Noel 3D & Vũ trụ</option>
+            </select>
+          </label>
+          <label className="admin-field">
             <span>Phong cách chữ bay</span>
             <select
               value={config.fontStyle}
