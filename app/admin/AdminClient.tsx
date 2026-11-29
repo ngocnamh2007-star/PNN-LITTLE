@@ -14,6 +14,7 @@ import {
   saveRemoteConfig,
 } from "../site-config";
 import QRCode from "qrcode";
+import { extractAndCompressToMp3, isVideoFile } from "./video-to-mp3";
 
 function compressPhoto(source: File | string): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -231,20 +232,54 @@ export default function AdminPage() {
     }
   }
 
-  function pickMusic(event: ChangeEvent<HTMLInputElement>) {
+  async function pickMusic(event: ChangeEvent<HTMLInputElement>) {
     const file = event.currentTarget.files?.[0];
     if (!file) return;
     const audioExtensions = /\.(mp3|m4a|aac|wav|ogg|oga|webm|flac)$/i;
-    if (!file.type.startsWith("audio/") && !audioExtensions.test(file.name)) {
-      setMusicStatus("Tệp đã chọn không phải là âm thanh.");
+    const isVid = isVideoFile(file);
+    const isAud = file.type.startsWith("audio/") || audioExtensions.test(file.name);
+    if (!isVid && !isAud) {
+      setMusicStatus("Tệp đã chọn không phải là âm thanh hoặc video.");
       event.target.value = "";
       return;
     }
-    if (file.size > 25 * 1024 * 1024) {
-      setMusicStatus("Tệp nhạc cần nhỏ hơn 25 MB.");
+    const maxBytes = isVid ? 100 * 1024 * 1024 : 25 * 1024 * 1024;
+    if (file.size > maxBytes) {
+      setMusicStatus(isVid ? "Video cần nhỏ hơn 100 MB." : "Tệp nhạc cần nhỏ hơn 25 MB.");
       event.target.value = "";
       return;
     }
+
+    const shouldCompress = isVid || (/\.(wav|flac)$/i.test(file.name) && file.size > 3 * 1024 * 1024);
+    if (shouldCompress) {
+      setUploadingMusic(true);
+      setMusicProgress(0);
+      setSelectedMusic(null);
+      setMusicStatus(`Đang tách và nén âm thanh từ “${file.name}” thành MP3 siêu nhẹ...`);
+      try {
+        const compressed = await extractAndCompressToMp3(file, (pct) => {
+          setMusicProgress(pct);
+          setMusicStatus(`Đang tách & nén âm thanh… ${pct}%`);
+        });
+        const oldMb = (file.size / 1024 / 1024).toFixed(2);
+        const newMb = (compressed.size / 1024 / 1024).toFixed(2);
+        setSelectedMusic(compressed);
+        setMusicStatus(
+          `✓ Đã tách & nén thành “${compressed.name}” (${oldMb} MB → ${newMb} MB). Bấm “Tải bài này lên” để lưu.`,
+        );
+      } catch (error) {
+        setMusicStatus(
+          error instanceof Error
+            ? error.message
+            : "Không thể tách âm thanh từ video này. Hãy thử video MP4 khác hoặc file MP3.",
+        );
+      } finally {
+        setUploadingMusic(false);
+        event.target.value = "";
+      }
+      return;
+    }
+
     setSelectedMusic(file);
     setMusicStatus(`Đã chọn “${file.name}”. Bấm “Tải bài này lên” để hoàn tất.`);
   }
@@ -850,7 +885,7 @@ export default function AdminPage() {
         <section className="admin-panel music-panel">
           <div className="panel-heading">
             <span>05</span>
-            <div><h2>Nhạc nền</h2><p>Tải MP3, M4A, WAV, OGG hoặc tệp âm thanh khác, tối đa 25 MB.</p></div>
+            <div><h2>Nhạc nền</h2><p>Chọn MP3, M4A, WAV hoặc tải trực tiếp Video (MP4, MOV…) — hệ thống tự tách tiếng &amp; nén siêu nhẹ.</p></div>
           </div>
           {config.music ? (
             <div className="music-current">
@@ -866,11 +901,11 @@ export default function AdminPage() {
             <div className="music-empty">Chưa có nhạc nền. Người nhận sẽ nghe tiếng chuông mặc định.</div>
           )}
           <label className={`music-upload ${uploadingMusic ? "is-uploading" : ""}`}>
-            <strong>{config.music ? "Chọn bài nhạc khác" : "＋ Chọn nhạc từ máy"}</strong>
-            <span>MP3, M4A, WAV, OGG… tối đa 25 MB</span>
+            <strong>{config.music ? "Chọn bài nhạc / video khác" : "＋ Chọn nhạc hoặc Video từ máy"}</strong>
+            <span>MP3, M4A, WAV hoặc Video MP4/MOV (tự động nén thành MP3)</span>
             <input
               type="file"
-              accept="audio/*,.mp3,.m4a,.aac,.wav,.ogg,.oga,.webm,.flac"
+              accept="audio/*,video/*,.mp3,.m4a,.aac,.wav,.ogg,.oga,.webm,.flac,.mp4,.mov,.mkv,.m4v"
               disabled={uploadingMusic}
               onChange={pickMusic}
             />
